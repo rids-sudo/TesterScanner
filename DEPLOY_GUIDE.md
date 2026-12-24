@@ -208,3 +208,9 @@ Email delivery cannot be confirmed until the sender domain is verified and real 
 
 > **Billing readiness:** Pro and Max checkout are paused. See [PRODUCTION_PAYMENT_READINESS.md](PRODUCTION_PAYMENT_READINESS.md) for the current payment status and release boundary.
 
+
+## Residual risk: DNS rebinding
+
+The scanner validates DNS through Cloudflare DNS-over-HTTPS before each fetch and redirect. The Worker's `fetch()` still performs its own DNS lookup, so a short-TTL domain could return a public address to the check and a private address to the request. The mitigation is the `global_fetch_strictly_public` compatibility flag in `backend/wrangler.toml`, which makes the runtime refuse non-public targets. This flag is the primary control. It has not been tested directly against a controlled rebinding setup, so treat it as a mitigation, not a proven guarantee.
+
+Local development uses the Vite in-memory adapter, which runs in Node and does not have this flag. Rebinding protection must be verified only against the deployed Worker.

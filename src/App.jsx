@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useRouter } from './lib/router';
+import { useRouter, isKnownRoute } from './lib/router';
 import {
   assessWebsite,
   clearLegacySharedHistory,
@@ -37,7 +37,7 @@ import { Link } from './lib/router';
 import { ArrowLeft } from 'lucide-react';
 
 function NotFoundPage() {
-  return <section className="content-card"><div className="not-found"><span className="section-kicker">404 · ROUTE NOT FOUND</span><h2>This page isn’t in your workspace.</h2><p>Return to the security overview to start or review an assessment.</p><Link className="button button--secondary" to="/dashboard"><ArrowLeft size={15} /> Back to overview</Link></div></section>;
+  return <section className="content-card"><div className="not-found"><span className="section-kicker">404 · ROUTE NOT FOUND</span><h2>Page not found.</h2><p>The page you are looking for does not exist or has moved.</p><Link className="button button--secondary" to="/"><ArrowLeft size={15} /> Back to home</Link></div></section>;
 }
 
 export default function App() {
@@ -72,7 +72,8 @@ export default function App() {
     path === '/about' ||
     path === '/owner' ||
     path === '/portfolio';
-  const isWorkspaceRoute = !isPublicRoute;
+  const isUnknownRoute = !isKnownRoute(path);
+  const isWorkspaceRoute = !isPublicRoute && !isUnknownRoute;
 
   useEffect(() => {
     if (path !== '/login') return;
@@ -325,7 +326,7 @@ export default function App() {
   }
 
   // Strict 100% authentication gate: no workspace page renders without a verified signed-in account.
-  if (!authResolved || !accountUser?.id) {
+  if (isWorkspaceRoute && (!authResolved || !accountUser?.id)) {
     return (
       <main
         className="login-page login-page--reference"

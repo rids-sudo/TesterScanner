@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const INTRO_DURATION_MS = 8000;
+const INTRO_DURATION_MS = 1000;
 const EXIT_START_MS = 7350;
 const BRAND_LETTERS = ['T', 'e', 's', 't', 'e', 'r', 'S', 'c', 'a', 'n'];
 

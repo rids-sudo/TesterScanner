@@ -23,35 +23,11 @@ const KNOWN_ROUTES = new Set([
 
 const HASH_MAP = { '#overview': '/' };
 
-function detectBasePath() {
-  if (typeof window === 'undefined') return '';
-  const rawBase = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
-  if (rawBase && rawBase !== '.') return rawBase;
-
-  const pathname = window.location.pathname || '/';
-  const clean = pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
-  if (!clean) return '';
-  if (KNOWN_ROUTES.has(clean)) return '';
-
-  const segments = clean.split('/').filter(Boolean);
-  const reportsIndex = segments.lastIndexOf('reports');
-  if (reportsIndex >= 0) {
-    const remaining = segments.length - reportsIndex - 1;
-    const isReportRoute = remaining === 1 || (remaining === 2 && segments[segments.length - 1] === 'pro');
-    if (isReportRoute) {
-      const prefix = segments.slice(0, reportsIndex).join('/');
-      return prefix ? `/${prefix}` : '';
-    }
-  }
-  const last = `/${segments[segments.length - 1] || ''}`;
-  if (KNOWN_ROUTES.has(last)) {
-    const prefix = segments.slice(0, -1).join('/');
-    return prefix ? `/${prefix}` : '';
-  }
-  return clean;
+export function isKnownRoute(path) {
+  return KNOWN_ROUTES.has(path) || path.startsWith('/reports/');
 }
 
-const BASE_PATH = detectBasePath();
+const BASE_PATH = '';
 
 function normalizeRoute(rawPath) {
   if (!rawPath) return '/';
